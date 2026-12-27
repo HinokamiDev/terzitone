@@ -40,11 +40,46 @@ writeFileSync(
 );
 
 const { words } = await import('./src/words.js');
-const { START, question, view } = await import('./src/view.js');
+const { START, STARTS, question, view } = await import('./src/view.js');
 const { solve } = await import('./src/engine/solve.js');
 const { files } = await import('./src/engine/write.js');
 const answer = solve(question(START));
 const code = files(answer, answer.signature.toUpperCase());
+
+// Runs before anything is painted: the color of this visit, and the rest waits for the engine.
+// A color in the address wins; without one it is any of STARTS but the last one.
+const looks = Object.fromEntries(
+  STARTS.map((color) => [color, view(solve(question({ ...START, color })), words.en).colors]),
+);
+const first = `(${(looks) => {
+  const root = document.documentElement;
+  root.classList.add('wait');
+  setTimeout(() => root.classList.remove('wait'), 2500);
+  const given = /[?&]c=([0-9a-f]{6})(&|$)/i.exec(location.search);
+  let color = given && '#' + given[1].toLowerCase();
+  if (!color) {
+    let last;
+    try {
+      last = localStorage.start;
+    } catch {
+      // Without storage a color may come twice in a row.
+    }
+    const list = Object.keys(looks).filter((hex) => hex !== last);
+    color = list[Math.floor(Math.random() * list.length)];
+    try {
+      localStorage.start = color;
+    } catch {
+      // See above.
+    }
+  }
+  const light = [1, 3, 5].map((i) => (parseInt(color.slice(i, i + 2), 16) / 255) ** 2.2);
+  const ink =
+    0.2126 * light[0] + 0.7152 * light[1] + 0.0722 * light[2] > 0.19 ? '#121212' : '#ffffff';
+  const look = looks[color] || { mine: color, 'on-mine': ink, tone: color, 'on-tone': ink };
+  for (const name in look) root.style.setProperty('--' + name, look[name]);
+  document.querySelector('meta[name=theme-color]').content = color;
+  window.startColor = color;
+}})(${JSON.stringify(looks)})`;
 
 const field = (
   key,
@@ -59,6 +94,8 @@ const field = (
 function page(lang) {
   const w = words[lang];
   const { colors, parts } = view(answer, w, lang === 'tr');
+  // Written with the variable, the upper row already has the color of the visit.
+  parts.raw = parts.raw.replaceAll(START.color, 'var(--mine)');
   const base = lang === 'en' ? './' : '../';
   const part = (name, tag, extra = '') =>
     `<${tag} data-part="${name}"${extra}>${parts[name]}</${tag}>`;
@@ -91,7 +128,7 @@ function page(lang) {
 <link rel="icon" href="${base}favicon.svg">
 <link rel="preload" href="${base}archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}site.css">
-<script>document.documentElement.classList.add("wait");setTimeout(()=>document.documentElement.classList.remove("wait"),2500)</script>
+<script>${first}</script>
 <script type="module" src="${base}site.js"></script>
 </head>
 <body>
@@ -99,7 +136,7 @@ function page(lang) {
 <main>
 <div class="opening">
 <header class="panel mine"><div class="top"><b class="name">Terzitone</b><a class="star" href="${repository}" aria-label="${w.star}">${icons.star}${icons.starred}<span class="long">${w.star}</span><span class="short">${w.starShort}</span></a><a id="other" href="${lang === 'en' ? './tr/' : '../'}" lang="${lang === 'en' ? 'tr' : 'en'}" hreflang="${lang === 'en' ? 'tr' : 'en'}">${w.other}</a></div>
-<h1>${w.nice}</h1>${field('color', w.field, w, '', w.fieldName)}</header>
+<h1>${w.nice}</h1>${field('color', w.field, w, '', w.fieldName)}<script>{const f=document.querySelector('[data-field=color]'),i=f.querySelector('input');i.value=window.startColor.toUpperCase();f.style.setProperty('--shown',window.startColor)}</script></header>
 ${part('raw', 'ul', ` class="row" aria-label="${w.raw}"`)}
 <section class="panel tone" aria-labelledby="use"><h2 id="use">${w.use}</h2>${part('tone', 'p', ' aria-live="polite"')}${get(true)}</section>
 ${part('fixed', 'ul', ` class="row fixed" aria-label="${w.fixed}"`)}

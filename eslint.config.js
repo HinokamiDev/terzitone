@@ -10,6 +10,7 @@ export default [
   {
     files: [
       'site/src/**',
+      'site/build.js',
       'site/checks/**',
       'tools/demo.js',
       'tools/share.js',

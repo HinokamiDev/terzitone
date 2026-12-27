@@ -5,6 +5,11 @@ import { ratio } from './engine/explain.js';
 import { icons } from './icons.js';
 
 export const START = { color: '#ffd400', light: '#ffffff', dark: '#121212' };
+/**
+ * A visit starts with one of these. Each is hard to read on white and works on black, so the page
+ * shows what it is for before anybody types.
+ */
+export const STARTS = ['#ffd400', '#f9473b', '#1fc7a0', '#cd7ead', '#38b6ff', '#c8e64c', '#9b8cff'];
 
 /** A color this close to a page cannot be seen as a button on it. */
 const SAME_AS_PAGE = 1.2;

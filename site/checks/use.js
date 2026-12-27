@@ -1,4 +1,5 @@
 // Uses the page like a person: good colors, nonsense, links, downloads.
+import { STARTS } from '../src/view.js';
 import { run, type, wait } from './page.js';
 
 const read = (page) =>
@@ -99,8 +100,41 @@ export default (origin) =>
       JSON.stringify(zip),
     );
 
+    // Every visit starts with a color of the list, never the same twice in a row, whole from the start.
+    const visits = [];
+    const visitor = await open();
+    for (let i = 0; i < 8; i++) {
+      await visitor.goto(`${origin}/tr/`);
+      const early = await visitor.evaluate(() => ({
+        panel: getComputedStyle(document.querySelector('.mine')).backgroundColor,
+        field: document.querySelector('#color').value,
+        address: location.search,
+      }));
+      await wait(500);
+      const { mine, value, button } = await read(visitor);
+      const [r, g, b] = [1, 3, 5].map((at) => parseInt(mine.slice(at, at + 2), 16));
+      visits.push({
+        mine,
+        isWhole:
+          STARTS.includes(mine) &&
+          early.panel === `rgb(${r}, ${g}, ${b})` &&
+          early.field === mine.toUpperCase() &&
+          !early.address &&
+          value === mine.toUpperCase() &&
+          button === mine,
+      });
+    }
+    const repeats = visits.some(({ mine }, i) => i && visits[i - 1].mine === mine);
+    ok(
+      'a visit starts with another color',
+      !repeats && visits.every((v) => v.isWhole),
+      JSON.stringify(visits),
+    );
+    const shared = await open('?c=123456');
+    ok('a color in the address wins', (await read(shared)).mine === '#123456');
+
     const broken = await open('?c=zzz&light=000');
-    ok('a broken link still opens', (await read(broken)).mine === '#ffd400');
+    ok('a broken link still opens', STARTS.includes((await read(broken)).mine));
     const late = await broken.evaluate(async () => {
       const field = document.querySelector('#color');
       const start = performance.now();

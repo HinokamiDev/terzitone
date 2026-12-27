@@ -9,7 +9,9 @@ const $ = (selector) => document.querySelector(selector);
 const root = document.documentElement;
 const language = root.lang;
 const w = words[language];
-const state = { ...START };
+const state = { ...START, color: window.startColor || START.color };
+/** A color goes into the address once somebody chose it. The one of the visit does not. */
+let isChosen = false;
 let answer = null;
 let file = 'colors.css';
 
@@ -83,7 +85,7 @@ function show(next) {
 let writing;
 let lastDrag = -Infinity;
 let lastPick = -Infinity;
-let painted = START.color;
+let painted = state.color;
 function paint(hex, isDirect) {
   if (hex === painted) return;
   painted = hex;
@@ -97,29 +99,32 @@ const below = () => ({
   y: tone.getBoundingClientRect().top,
 });
 
+/** The colors as they go into an address. */
+function address(withColor) {
+  const link = new URLSearchParams();
+  if (withColor) link.set('c', state.color.slice(1));
+  for (const page of ['light', 'dark'])
+    if (state[page] !== START[page]) link.set(page, state[page].slice(1));
+  return link.size ? `?${link}` : '';
+}
+
 function change(key, hex) {
   if (state[key] === hex) return;
   state[key] = hex;
+  if (key === 'color') isChosen = true;
   const isDirect = performance.now() - lastDrag < 400;
   if (key === 'color') paint(hex, isDirect);
   const showRaw = () =>
     fill('raw', rawRow(state.color, state.light, state.dark, w, language === 'tr'));
   if (isDirect || isFirst) showRaw();
   else recolor($('[data-part="raw"]'), showRaw);
-  const link = new URLSearchParams();
-  for (const [name, short] of [
-    ['color', 'c'],
-    ['light', 'light'],
-    ['dark', 'dark'],
-  ])
-    if (state[name] !== START[name]) link.set(short, state[name].slice(1));
-  const query = link.size ? `?${link}` : '';
+  const query = address(isChosen);
   // Safari refuses more than a hundred of these in half a minute.
   clearTimeout(writing);
   writing = setTimeout(() => {
     history.replaceState(null, '', location.pathname + query + location.hash);
   }, 300);
-  $('#other').search = query;
+  $('#other').search = address(true);
   ask();
 }
 
@@ -309,6 +314,10 @@ for (const theme of document.querySelectorAll('.theme')) {
 
 press('.get, .pick, .copy, .bar button, .star, .row .button, .screen .button');
 
+// The page came with the color of this visit on its panels. The rest of it follows here.
+put.color(state.color);
+fill('raw', rawRow(state.color, state.light, state.dark, w, language === 'tr'));
+
 // A link can carry the colors.
 const link = new URLSearchParams(location.search);
 for (const [key, short] of [
@@ -317,4 +326,6 @@ for (const [key, short] of [
   ['color', 'c'],
 ])
   if (link.has(short)) put[key](read(link.get(short)));
+isChosen = !!read(link.get('c') || '');
+$('#other').search = address(true);
 ask();
