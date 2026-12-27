@@ -108,6 +108,11 @@ export default (origin) =>
       JSON.stringify(paper),
     );
 
+    const tab = await page.evaluate(() =>
+      decodeURIComponent(document.querySelector('#favicon').href),
+    );
+    ok('the tab wears the colors', /#ff5a3c.*#c7361b/.test(tab), tab.slice(0, 200));
+
     const zip = await page.evaluate(async () => {
       const files = [];
       const original = URL.createObjectURL;

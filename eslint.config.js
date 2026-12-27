@@ -13,6 +13,7 @@ export default [
       'site/build.js',
       'site/checks/**',
       'tools/demo.js',
+      'tools/marks.js',
       'tools/share.js',
       'packages/terzitone/src/{check,probe}.js',
     ],

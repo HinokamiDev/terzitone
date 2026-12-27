@@ -1,5 +1,6 @@
 import { luminance, normalize } from './engine/color.js';
 import { files, toCss, toDesignMd, toTailwind, toTokens } from './engine/write.js';
+import { mark } from './mark.js';
 import { drop, pop, pour, press, recolor, say, shake, underline } from './motion.js';
 import { RANGES } from './hsv.js';
 import { picker } from './picker.js';
@@ -63,6 +64,7 @@ for (const panel of [mine, tone])
   panel.style.backgroundColor = getComputedStyle(panel).backgroundColor;
 const fill = (name, html) => ($(`[data-part="${name}"]`).innerHTML = html);
 let isFirst = true;
+let dressing;
 function show(next, inks) {
   const before = answer;
   answer = next;
@@ -79,6 +81,11 @@ function show(next, inks) {
   root.classList.remove('wait');
   isFirst = false;
   $('meta[name="theme-color"]').content = state.color;
+  // The tab wears the colors too. While a finger drags, once at the end is enough.
+  clearTimeout(dressing);
+  dressing = setTimeout(() => {
+    $('#favicon').href = `data:image/svg+xml,${encodeURIComponent(mark(colors.mine, colors.tone))}`;
+  }, 200);
   for (const line of document.querySelectorAll('.take [role=status]')) say(line, w.inside);
   showFile();
 }

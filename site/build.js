@@ -50,6 +50,7 @@ writeFileSync(
 );
 
 const { words } = await import('./src/words.js');
+const { mark } = await import('./src/mark.js');
 const { START, STARTS, question, view } = await import('./src/view.js');
 const { solve } = await import('./src/engine/solve.js');
 const { files } = await import('./src/engine/write.js');
@@ -136,7 +137,9 @@ function page(lang) {
 <meta property="og:image:alt" content="${w.shareAlt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${colors.mine}">
-<link rel="icon" href="${base}favicon.svg">
+<link rel="icon" id="favicon" type="image/svg+xml" href="${base}favicon.svg">
+<link rel="apple-touch-icon" href="${base}icon-180.png">
+<link rel="manifest" href="${base}site.webmanifest">
 <link rel="preload" href="${base}archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}site.css">
 <script>${first}</script>
@@ -185,9 +188,23 @@ ${part('paper', 'ul')}<p class="fine">${w.paperNote}</p>
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(`${dist}tr`, { recursive: true });
 cpSync(src, dist, { recursive: true });
+writeFileSync(`${dist}favicon.svg`, mark(colorsOf('mine'), colorsOf('tone')));
 writeFileSync(
-  `${dist}favicon.svg`,
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="${colorsOf('mine')}" d="M0 0h32v18H0z"/><path fill="${colorsOf('tone')}" d="M0 18h32v14H0z"/></svg>`,
+  `${dist}site.webmanifest`,
+  `${JSON.stringify({
+    name: 'Terzitone',
+    short_name: 'Terzitone',
+    start_url: './',
+    display: 'browser',
+    background_color: START.light,
+    theme_color: START.color,
+    icons: [192, 512].map((size) => ({
+      src: `icon-${size}.png`,
+      sizes: `${size}x${size}`,
+      type: 'image/png',
+      purpose: 'any maskable',
+    })),
+  })}\n`,
 );
 writeFileSync(`${dist}index.html`, page('en'));
 writeFileSync(`${dist}robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
