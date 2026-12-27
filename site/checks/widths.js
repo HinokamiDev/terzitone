@@ -37,7 +37,8 @@ export default (origin) =>
     for (let i = 0; i < sizes.length; i += 7) {
       await Promise.all(
         sizes.slice(i, i + 7).map(async ([path, width]) => {
-          const page = await open(path, { width, height: 800 });
+          // A visit starts with any color. This one and its tone have the longest codes there are.
+          const page = await open(`${path}?c=2b3bff`, { width, height: 800 });
           const faults = await page.evaluate(look);
           ok(`${path || 'en/'} ${width}`, !faults.length, faults.slice(0, 3).join('; '));
           await page.close();

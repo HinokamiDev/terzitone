@@ -1228,7 +1228,12 @@ footer a {
     gap: 6px;
   }
   .codes b {
-    width: 4em;
+    width: 3.9em;
+  }
+  .codes .copy,
+  .codes [data-label] {
+    font-size: 15px;
+    word-spacing: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
