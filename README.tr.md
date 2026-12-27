@@ -14,7 +14,7 @@ Fikri beğendiysen bir yıldız, başkalarının da bulmasına yardım eder.
 npx terzitone "#ffd400" --lang tr
 ```
 
-`colors/` klasörüne dört dosya yazar: `colors.css`, `tailwind.css`, `tokens.json`, `DESIGN.md`. Rengi değil, yerini yaz:
+`colors/` klasörüne altı dosya yazar: `colors.css`, `tailwind.css`, `tokens.json`, `DESIGN.md`, matbaaya verilecek `card.html` ve Adobe programları için `swatches.ase`. Rengi değil, yerini yaz:
 
 ```css
 @import './colors/colors.css';
@@ -35,6 +35,16 @@ button {
 - **Yeni ton, okunanların en yakınıdır.** Hazır bir listeden koyu basamak seçmez; rengin çevresini arar, farkı gözün gördüğü gibi ölçer (CIEDE2000).
 - **Nedenini söyler.** Eklenen her marka tonunun yanında onu gerekli kılan sayı yazar.
 - **Ayrılması gereken ayrılır.** Basılı düğme düğmeye benzemez; hata, tamam, uyarı ve bilgi renk körü gözde de karışmaz.
+
+## Kâğıtta
+
+Baskı, ekrandaki her rengi veremez. Terzitone her renk için kuşe kâğıda uygun CMYK değerini verir ve rengin kâğıtta ne kadar değişeceğini söyler. Hesap formülle değil, serbest FOGRA39 profiliyle yapılır. Matbaandan aldığın değerler varsa `brand.json` içine yaz, aynen kalır:
+
+```json
+"print": { "brand": { "cmyk": [0, 78, 78, 0], "spot": "spot renginin adı" } }
+```
+
+Bu bir hesaptır, basılı prova değildir. Kuşe olmayan kâğıdı kapsamaz. Spot renk numarası uydurmaz.
 
 ## Markayı bozan yeri bul
 

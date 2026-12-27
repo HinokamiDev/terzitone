@@ -7,6 +7,13 @@ Seven of the test pairs in packages/terzitone/test/pairs.json are colors of orga
 govuk-frontend (MIT, Copyright (c) 2017 Crown Copyright, Government Digital Service). They are used
 as numbers only; Terzitone is not connected to these organizations.
 
+packages/terzitone/src/paper-table.js is made from FOGRA39L_coated.icc, the profile of coated paper in
+the colorprofiles package on CTAN (https://ctan.org/pkg/colorprofiles) and in colord. The profile says
+"This profile is free of known copyright restrictions"; CTAN lists it under the zlib/libpng license,
+Copyright Kai-Uwe Behrmann, Marti Maria, Photogamut, Graeme Gill and ColorSolutions. The table here is
+an altered version: only the direction from ink to color, shortened to one byte per value.
+tools/paper-table.js makes it. FOGRA39 is a characterization by Fogra; Terzitone is not connected to it.
+
 The website uses icons from Terzicon (MIT) and the Archivo typeface, whose license text follows.
 
 ===== Archivo (website only) =====

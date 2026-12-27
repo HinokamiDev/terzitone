@@ -5,7 +5,17 @@ import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const require = createRequire(import.meta.url);
 const [src, dist] = [`${here}src/`, `${here}dist/`];
-const engine = ['color', 'tone', 'status', 'solve', 'explain', 'write'];
+const engine = [
+  'color',
+  'tone',
+  'status',
+  'solve',
+  'explain',
+  'write',
+  'print',
+  'paper',
+  'paper-table',
+];
 
 // Icons come from Terzicon, by the name they have there.
 const drawings = {
@@ -43,6 +53,7 @@ const { words } = await import('./src/words.js');
 const { START, STARTS, question, view } = await import('./src/view.js');
 const { solve } = await import('./src/engine/solve.js');
 const { files } = await import('./src/engine/write.js');
+const { sheet } = await import('./src/engine/print.js');
 const answer = solve(question(START));
 const code = files(answer, answer.signature.toUpperCase());
 
@@ -93,7 +104,7 @@ const field = (
 
 function page(lang) {
   const w = words[lang];
-  const { colors, parts } = view(answer, w, lang === 'tr');
+  const { colors, parts } = view(answer, w, lang === 'tr', sheet(answer, { language: lang }));
   // Written with the variable, the upper row already has the color of the visit.
   parts.raw = parts.raw.replaceAll(START.color, 'var(--mine)');
   const base = lang === 'en' ? './' : '../';
@@ -147,8 +158,11 @@ ${part('fixed', 'ul', ` class="row fixed" aria-label="${w.fixed}"`)}
 <div class="theme night">${field('dark', w.dark, w, 'small')}${part('dark', 'div')}</div>
 </div>
 </section>
+<section id="paper" class="wide" aria-labelledby="paper-title"><div class="head"><h2 id="paper-title">${w.paper}</h2><p>${w.paperText}</p></div>
+${part('paper', 'ul')}<p class="fine">${w.paperNote}</p>
+</section>
 <section id="files" class="wide" aria-labelledby="files-title"><div class="head"><h2 id="files-title">${w.files}</h2><p>${w.filesText}</p></div>
-<div class="code"><fieldset><legend class="hidden">${w.files}</legend>${Object.keys(code)
+<div class="code"><fieldset><legend class="hidden">${w.files}</legend>${Object.keys(w.about)
     .map(
       (name, i) =>
         `<label><input type="radio" name="file" value="${name}"${i ? '' : ' checked'}><span>${name}</span></label>`,

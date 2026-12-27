@@ -1,6 +1,7 @@
+import { notations } from './color.js';
 import { explain, ratio } from './explain.js';
+import { inkText, kebab, sheet, toCard, toSwatches } from './print.js';
 
-const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
 
 /** The two grounds and every job of a theme, as [name, hex]. */
@@ -10,10 +11,14 @@ const variables = (answer, theme) => [
 ];
 
 /** CSS variables named after jobs. The first theme is the default; the other follows the system. */
-export function toCss(answer, name = 'brand') {
+export function toCss(answer, name = 'brand', { format = 'hex' } = {}) {
+  const written = format === 'hex' ? (hex) => hex : notations[format];
+  if (!written) throw new Error(`format is one of ${Object.keys(notations).join(', ')}.`);
   const list = (theme, indent) =>
     [`${indent}color-scheme: ${theme};`]
-      .concat(variables(answer, theme).map(([job, hex]) => `${indent}--color-${job}: ${hex};`))
+      .concat(
+        variables(answer, theme).map(([job, hex]) => `${indent}--color-${job}: ${written(hex)};`),
+      )
       .join('\n');
   const [first, second] = Object.keys(answer.themes);
   const parts = [
@@ -65,7 +70,7 @@ export function toTokens(answer, name = 'brand') {
 }
 
 /** The color part of a DESIGN.md, the file AI tools read. */
-export function toDesignMd(answer, name = 'brand') {
+export function toDesignMd(answer, name = 'brand', { print } = {}) {
   const { tones, notes } = explain(answer);
   const themes = Object.entries(answer.themes);
   const colors = themes.flatMap(([theme]) => [
@@ -95,6 +100,10 @@ export function toDesignMd(answer, name = 'brand') {
   });
   const brandTones = new Set(answer.added.filter((t) => t.kind === 'brand').map((t) => t.hex));
   const reasons = [...tones.filter((tone) => brandTones.has(tone.hex)), ...notes];
+  const inks = sheet(answer, { print }).map(
+    ({ hex, cmyk, spot, why }) =>
+      `| ${hex} | ${inkText(cmyk)}${spot ? ` or ${spot.replaceAll('|', '/')}` : ''} | ${why} |`,
+  );
   return `---
 version: alpha
 name: ${name}
@@ -119,12 +128,29 @@ ${rows.join('\n')}
 - \`button-text\` belongs on \`button\`, \`button-active-text\` on \`button-active\`.
 - A message color always has its word next to it: "Error:", "Done:".
 ${reasons.map(({ why }) => `- ${why}`).join('\n')}
+
+## Print
+
+For coated paper (FOGRA39). Take the numbers from here, do not convert a color yourself.
+
+| Color | CMYK | On paper |
+|---|---|---|
+${inks.join('\n')}
+
+- Small text prints in black alone: 0 0 0 100.
 `;
 }
 
-export const files = (answer, name) => ({
-  'colors.css': toCss(answer, name),
+/**
+ * Every file, by name. All are text but the swatches, which are bytes.
+ * options.format: hex, rgb, hsl or oklch in colors.css. options.print: ink the brand decided itself.
+ * options.language: of the card for people, en or tr.
+ */
+export const files = (answer, name, options) => ({
+  'colors.css': toCss(answer, name, options),
   'tailwind.css': toTailwind(answer),
   'tokens.json': toTokens(answer, name),
-  'DESIGN.md': toDesignMd(answer, name),
+  'DESIGN.md': toDesignMd(answer, name, options),
+  'card.html': toCard(answer, name, options),
+  'swatches.ase': toSwatches(answer, name, options),
 });

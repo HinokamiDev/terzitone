@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { checkPages } from './check.js';
 import { channels, contrast, normalize } from './color.js';
 import { explain, ratio } from './explain.js';
+import { inkText, sheet } from './print.js';
 import { scan } from './scan.js';
 import { solve } from './solve.js';
 import { files } from './write.js';
@@ -16,6 +17,7 @@ terzitone build [brand.json]                   the same for a brand with more to
 terzitone check <address, page or folder> ...  finds colors and pairs that break the brand
 
   --out folder   where the files go, colors by default
+  --format oklch how colors.css writes a color: hex (default), rgb, hsl or oklch
   --brand file   the brand file for check, brand.json by default; without one only contrast is checked
   --lang tr      Turkish
   --json         for programs`,
@@ -45,6 +47,7 @@ terzitone build [brand.json]                   aynısı, anlatacağı daha çok 
 terzitone check <adres, sayfa ya da klasör> ... markayı bozan rengi ve çifti bulur
 
   --out klasör   dosyaların yeri, söylenmezse colors
+  --format oklch colors.css rengi nasıl yazsın: hex (hazır), rgb, hsl ya da oklch
   --brand dosya  check için marka dosyası, yoksa brand.json; o da yoksa yalnız karşıtlığa bakar
   --lang tr      Türkçe
   --json         programlar için`,
@@ -102,14 +105,15 @@ const isAddress = (text) => /^(https?|file):\/\//.test(text);
 
 /** Returns the exit code: 0 clean, 1 problems found, 2 could not run. */
 export async function main(args, print = console.log) {
-  let options;
+  let input;
   try {
-    options = parseArgs({
+    input = parseArgs({
       args,
       allowPositionals: true,
       options: {
         brand: { type: 'string' },
         out: { type: 'string', default: 'colors' },
+        format: { type: 'string', default: 'hex' },
         lang: { type: 'string', default: 'en' },
         json: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
@@ -119,7 +123,7 @@ export async function main(args, print = console.log) {
     print(error.message);
     return 2;
   }
-  const { values, positionals } = options;
+  const { values, positionals } = input;
   const words = WORDS[values.lang] || WORDS.en;
   const comma = values.lang === 'tr';
   // A color alone is enough. Without quotes a shell takes # for a comment, so ff5a3c works too.
@@ -159,9 +163,20 @@ export async function main(args, print = console.log) {
 
   if (command === 'build') {
     const { tones, notes, fails } = explain(answer, values.lang);
-    if (values.json) print(JSON.stringify({ ...answer, why: tones, notes, fails }, null, 2));
+    const options = { format: values.format, print: brand.print, language: values.lang };
+    let made;
+    let inks;
+    try {
+      made = files(answer, brand.name, options);
+      inks = sheet(answer, options);
+    } catch (error) {
+      print(`${color || file}: ${error.message}`);
+      return 2;
+    }
+    if (values.json)
+      print(JSON.stringify({ ...answer, why: tones, notes, fails, print: inks }, null, 2));
     mkdirSync(values.out, { recursive: true });
-    const written = Object.entries(files(answer, brand.name)).map(([name, text]) => {
+    const written = Object.entries(made).map(([name, text]) => {
       writeFileSync(join(values.out, name), text);
       return name;
     });
@@ -176,6 +191,7 @@ export async function main(args, print = console.log) {
         const list = added.get(kind);
         if (list) print(`${list.map(({ hex }) => show(hex)).join(' ')} ${words[kind]}`);
       }
+      for (const { hex, cmyk, why } of inks) print(`${show(hex)} CMYK ${inkText(cmyk)}. ${why}`);
       for (const { why } of [...notes, ...fails]) print(`! ${why}`);
       print(`${words.wrote} ${values.out}/: ${written.join(', ')}`);
       if (measured) {

@@ -629,6 +629,73 @@ h3 {
   border-radius: 99px;
   padding: 10px 20px 10px 16px;
 }
+#paper > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 0 40px;
+  margin-top: 44px;
+}
+/* The parts of all colors share their rows, so that the codes stay side by side. */
+#paper > ul > li {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  margin-bottom: 56px;
+}
+.halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 240px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-page) 20%, transparent);
+}
+.halves span + span {
+  border-left: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+}
+.halves span {
+  position: relative;
+  z-index: -1;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px 20px;
+  font-weight: 700;
+}
+#paper h3 {
+  font-size: 24px;
+  letter-spacing: -0.01em;
+  margin-top: 20px;
+}
+#paper li > p {
+  margin-top: 4px;
+}
+.codes {
+  width: 100%;
+  margin-top: 14px;
+  max-width: 640px;
+}
+.codes li {
+  border-top: 1px solid color-mix(in srgb, var(--on-page) 16%, transparent);
+}
+.codes .copy {
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 11px 8px;
+  align-items: baseline;
+}
+.codes b {
+  flex: none;
+  width: 4.6em;
+}
+.codes [data-label] {
+  font-variant-numeric: tabular-nums;
+  word-spacing: 0.14em;
+}
+.fine {
+  margin-top: -16px;
+  font-size: 16px;
+  max-width: 640px;
+}
 .code {
   margin-top: 40px;
   border-radius: 16px;
@@ -1046,5 +1113,13 @@ footer a {
   }
   .bar button {
     margin-top: 10px;
+  }
+}
+@media (max-width: 359px) {
+  .codes .copy {
+    gap: 6px;
+  }
+  .codes b {
+    width: 4em;
   }
 }

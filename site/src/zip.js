@@ -1,4 +1,4 @@
-// Packs small text files into a zip without compression. SVG icons are tiny, and this keeps the
+// Packs small files into a zip without compression. SVG icons are tiny, and this keeps the
 // download free of a library.
 
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
@@ -29,15 +29,15 @@ const VERSION = 20;
 const UTF8_NAMES = 0x0800;
 const FIRST_DAY = 0x21; // 1 January 1980, so that the same icons always give the same file
 
-/** @param {{ name: string, text: string }[]} files */
+/** @param {{ name: string, content: string | Uint8Array }[]} files */
 export function zip(files) {
   const encoder = new TextEncoder();
   const parts = [];
   const directory = [];
   let offset = 0;
-  for (const { name, text } of files) {
+  for (const { name, content } of files) {
     const path = encoder.encode(name);
-    const bytes = encoder.encode(text);
+    const bytes = typeof content === 'string' ? encoder.encode(content) : content;
     const about = [
       [2, VERSION],
       [2, UTF8_NAMES],

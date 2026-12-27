@@ -65,7 +65,7 @@ export function rawRow(color, page, night, w, comma) {
     .join('');
 }
 
-export function view(answer, w, comma) {
+export function view(answer, w, comma, inks = []) {
   const { signature, themes, grounds } = answer;
   const { light, dark } = themes;
   const [[page], [night]] = [grounds.light, grounds.dark];
@@ -137,10 +137,34 @@ export function view(answer, w, comma) {
           : tones.length
             ? (distance(main, signature) < SAME_TO_THE_EYE ? w.oneClose : w.one)(up(main))
             : w.none,
+      paper: inks.map((color) => printed(color, answer, w)).join(''),
       light: places(answer, 'light', w, why('light')),
       dark: places(answer, 'dark', w, why('dark')),
     },
   };
+}
+
+/** One color twice: as the screen shows it, as paper does. Under it every way to write it. */
+function printed({ hex, seen, rgb, hsl, oklch, cmyk, why }, answer, w) {
+  const title = hex === answer.signature ? w.group.mine : w.group.tone;
+  // One label color for the pair. Two would look like a mistake where the halves are close.
+  const ink = ['#121212', '#ffffff'].find((label) =>
+    [hex, seen].every((color) => contrast(label, color) >= 4.5),
+  );
+  const half = (color, name) =>
+    `<span style="background:${color};color:${ink || inkOn(color)}">${name}</span>`;
+  const codes = Object.entries({
+    HEX: up(hex),
+    RGB: rgb,
+    HSL: hsl,
+    OKLCH: oklch,
+    CMYK: cmyk.join(' '),
+  });
+  const lines = codes.map(
+    ([kind, code]) =>
+      `<li><button type="button" class="copy" data-copy="${code}" aria-label="${kind}: ${w.copy(code)}"><b>${kind}</b><span data-label>${code}</span></button></li>`,
+  );
+  return `<li><div class="halves">${half(hex, w.onScreen)}${half(seen, w.onPaper)}</div><h3>${title}</h3><p>${w.whole(why)}</p><ul class="codes">${lines.join('')}</ul></li>`;
 }
 
 const PLACES = ['link', 'icon', 'button', 'text', 'buttonActive', 'focus', 'mutedText', 'border'];

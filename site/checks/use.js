@@ -84,6 +84,30 @@ export default (origin) =>
     });
     ok('a tap shows the places too', tapped);
 
+    const paper = await page.evaluate(() =>
+      [...document.querySelectorAll('#paper > ul > li')].map((color) => ({
+        halves: [...color.querySelectorAll('.halves span')].map((half) => half.style.background),
+        codes: [...color.querySelectorAll('[data-copy]')].map((line) => line.dataset.copy),
+      })),
+    );
+    // The browser has to read back every notation as the color itself.
+    const same = await page.evaluate((colors) => {
+      const pen = Object.assign(document.createElement('canvas'), { width: 1 }).getContext('2d');
+      const bytes = (color) => {
+        pen.fillStyle = color;
+        pen.fillRect(0, 0, 1, 1);
+        return pen.getImageData(0, 0, 1, 1).data.join();
+      };
+      return colors.every(({ codes }) => new Set(codes.slice(0, 4).map(bytes)).size === 1);
+    }, paper);
+    ok(
+      'the color and its tone are shown on paper, in five notations',
+      same &&
+        paper.map(({ codes }) => codes[4]).join() === '0 77 79 0,0 91 100 18' &&
+        paper.every(({ halves, codes }) => halves[0] !== halves[1] && codes.length === 5),
+      JSON.stringify(paper),
+    );
+
     const zip = await page.evaluate(async () => {
       const files = [];
       const original = URL.createObjectURL;
@@ -92,11 +116,13 @@ export default (origin) =>
         files.push(this.download);
       };
       document.querySelector('.get').click();
-      return { size: files[0].size, name: files[1] };
+      // The end of a zip says how many files are in it.
+      const end = new DataView(await files[0].slice(-22).arrayBuffer());
+      return { size: files[0].size, name: files[1], count: end.getUint16(10, true) };
     });
     ok(
       'the files come as a zip',
-      zip.size > 10_000 && zip.name === 'colors-ff5a3c.zip',
+      zip.size > 10_000 && zip.count === 6 && zip.name === 'colors-ff5a3c.zip',
       JSON.stringify(zip),
     );
 

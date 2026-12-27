@@ -43,7 +43,7 @@ try {
 const answer = solve({ color: '#ffd400', grounds: { light: ['#ffffff'], dark: ['#121212'] } });
 console.log(answer.themes.light.link.hex, Object.keys(files(answer)).length);`,
   );
-  need(run('node', ['try.js']).trim() === '#8c7408 4', 'the same from code');
+  need(run('node', ['try.js']).trim() === '#8c7408 6', 'the same from code');
 } finally {
   rmSync(folder, { recursive: true, force: true });
 }

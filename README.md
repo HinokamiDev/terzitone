@@ -1,6 +1,6 @@
 # Terzitone
 
-**Paste your brand color. It stays as it is, and one tone is added where it cannot be read.** You get CSS variables, a Tailwind theme, design tokens and a `DESIGN.md` for your AI tool, for light and dark pages.
+**Paste your brand color. It stays as it is, and one tone is added where it cannot be read.** You get CSS variables, a Tailwind theme, design tokens and a `DESIGN.md` for your AI tool, for light and dark pages, and the ink for print.
 
 **[Try your color](https://terzitone.designedbyburak.com)** | [Türkçe](README.tr.md)
 
@@ -19,7 +19,9 @@ npx terzitone "#ffd400"
 #8C7408 is new. #FFD400 reaches only 1.43 on the light page, text needs 4.5. This is the closest tone that does.
 #767676 #7D7D7D for small print.
 #C51D53 #046A47 #9A5802 #0067CF #E34041 #68A46F #F27700 #0C7CF4 for errors, success, warnings and info.
-Wrote colors/: colors.css, tailwind.css, tokens.json, DESIGN.md
+#FFD400 CMYK 0 15 96 0. Prints very close on coated paper.
+#8C7408 CMYK 0 20 100 57. Prints very close on coated paper.
+Wrote colors/: colors.css, tailwind.css, tokens.json, DESIGN.md, card.html, swatches.ase
 ```
 
 Use the place, not the color:
@@ -36,7 +38,24 @@ button {
 }
 ```
 
-With Tailwind 4, import `tailwind.css` after it and write `bg-button text-button-text`.
+With Tailwind 4, import `tailwind.css` after it and write `bg-button text-button-text`. `--format oklch` writes `colors.css` in OKLCH; `rgb` and `hsl` work too.
+
+## On paper
+
+Print cannot reach every color a screen shows. A bright blue like `#2B3BFF` comes out clearly duller, a dark red hardly changes. Terzitone tells you before the printer does:
+
+- **CMYK for coated paper**, worked out with the free FOGRA39 profile and not with a formula. It looks for few inks in whole percents, at most 240 together, and keeps the hue where the strength is out of reach.
+- **How far the paper moves the color**, and when to ask for a printed proof or a spot color.
+- **`card.html`** to hand to a printer, with every color on screen and on paper, in HEX, RGB, HSL, OKLCH and CMYK.
+- **`swatches.ase`** for Illustrator, InDesign and Photoshop: screen colors in RGB, print colors in CMYK.
+
+You already have numbers from your printer? Put them into `brand.json` and they are kept:
+
+```json
+"print": { "brand": { "cmyk": [0, 78, 78, 0], "spot": "the name of your spot color" } }
+```
+
+It is a calculation, not a printed proof. Uncoated paper takes colors differently and is not covered. Terzitone does not guess spot color numbers: those belong to their owners, and to a real swatch book.
 
 ## What is different
 
@@ -78,6 +97,7 @@ npx terzitone build brand.json
 | `colors`  | Your other colors, by name. They are used before anything new is made         |
 | `grounds` | The pages, then the cards on them                                             |
 | `jobs`    | Places you decide yourself. If one is too weak, it is kept and you are told   |
+| `print`   | CMYK numbers and spot colors you already have, by color. `brand` is `color`   |
 | `status`  | Your own `error`, `success`, `warning`, `info`, or `false` for none           |
 | `rules`   | `"solidButtons": true` when a button has to stand out from the page by itself |
 | `ignore`  | For `check`: parts of the page that are not yours, as CSS selectors           |

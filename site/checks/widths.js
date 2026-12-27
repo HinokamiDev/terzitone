@@ -7,12 +7,13 @@ function look() {
   const faults = [];
   const { scrollWidth } = document.documentElement;
   if (scrollWidth > innerWidth) faults.push(`the page is ${scrollWidth} wide`);
-  const parts = '.row li *, .panel *, .theme li *, .screen *, .last *, .head *, .how *, footer *';
+  const parts =
+    '.row li *, .panel *, .theme li *, .screen *, .last *, .head *, .how *, #paper li :not(.copy), footer *';
   for (const part of document.querySelectorAll(parts)) {
     const box = part.getBoundingClientRect();
     if (box.width <= 1) continue; // only for screen readers
     const frame = (
-      part.closest('.row li, .panel, .theme') || document.body
+      part.closest('.row li, .panel, .theme, #paper > ul > li') || document.body
     ).getBoundingClientRect();
     const out = Math.max(box.right - frame.right, box.bottom - frame.bottom);
     if (out > 0.5)

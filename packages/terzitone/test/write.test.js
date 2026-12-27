@@ -53,5 +53,5 @@ test('every file names the same jobs', () => {
     assert.equal(css.split(`${name}:`).length - 1, 4, name); // default, system, two choices by hand
     assert.ok(color.light[name.slice(8)] && color.dark[name.slice(8)], name);
   }
-  assert.ok(Object.values(files(answer, 'X')).every((text) => !/undefined|NaN/.test(text)));
+  assert.ok(Object.values(files(answer, 'X')).every((text) => !/undefined|NaN/.test(String(text))));
 });

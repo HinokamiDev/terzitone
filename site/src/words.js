@@ -37,8 +37,8 @@ const plain = {
     two: (light, dark) => `Use ${light} on light pages,<br>${dark} on dark ones.`,
     none: 'Your color reads everywhere.<br>Nothing was added.',
     get: 'Get the files',
-    inside: 'CSS, Tailwind, JSON and DESIGN.md',
-    got: 'Ready. All four are in the zip.',
+    inside: 'CSS, Tailwind, JSON, DESIGN.md, a color card and Adobe swatches',
+    got: 'Ready. All six are in the zip.',
     look: 'See inside',
     where: `Which${n}color goes${n}where?`,
     whereText:
@@ -85,6 +85,14 @@ const plain = {
       button: 'Buy now',
     },
     themes: { light: 'light', dark: 'dark' },
+    paper: 'And on paper?',
+    paperText:
+      'Print cannot reach every color a screen shows. Left is the screen, right is coated paper. Select a line to copy it.',
+    paperNote:
+      'CMYK is calculated for coated paper (FOGRA39). Ask your printer for a proof before a big run.',
+    onScreen: 'On screen',
+    onPaper: 'On paper',
+    whole: (text) => text,
     files: 'Your files.',
     filesText:
       'Colors are named after where they go: link, button, text. Put them in your project.',
@@ -142,8 +150,8 @@ const plain = {
     two: (light, dark) => `Açık sayfada ${light},<br>koyu sayfada ${dark}.`,
     none: 'Rengin her yerde okunuyor.<br>Hiçbir şey eklemedik.',
     get: 'Dosyaları al',
-    inside: 'CSS, Tailwind, JSON ve DESIGN.md',
-    got: 'Hazır, dördü de zip dosyasında.',
+    inside: 'CSS, Tailwind, JSON, DESIGN.md, renk kartı ve Adobe paleti',
+    got: 'Hazır, altısı da zip dosyasında.',
     look: 'İçine bak',
     where: `Hangi${n}renk nerede?`,
     whereText:
@@ -190,6 +198,14 @@ const plain = {
       button: 'Sepete ekle',
     },
     themes: { light: 'açık', dark: 'koyu' },
+    paper: 'Kâğıtta nasıl durur?',
+    paperText:
+      'Baskı, ekrandaki her rengi veremez. Solda ekrandaki hâli, sağda kuşe kâğıttaki hâli var. Kopyalamak için satırı seç.',
+    paperNote:
+      'CMYK, kuşe kâğıt (FOGRA39) için hesaplandı. Çok adetli işte önce matbaadan prova iste.',
+    onScreen: 'Ekranda',
+    onPaper: 'Kâğıtta',
+    whole: (text) => text,
     files: 'Dosyaların.',
     filesText: 'Renklerin adı, kullanıldıkları yer: bağlantı, düğme, yazı. Projene koy, hazır.',
     about: {

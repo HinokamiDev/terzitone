@@ -30,7 +30,7 @@ export function contrast(a, b) {
 }
 
 /** Oklab, Björn Ottosson 2020. */
-function linearToOklab([r, g, b]) {
+export function linearToOklab([r, g, b]) {
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -130,3 +130,29 @@ export function apart(a, b) {
   const seen = (kind) => labDistance(linearToLab(seenBy(kind, a)), linearToLab(seenBy(kind, b)));
   return Math.min(distance(a, b), seen('protan'), seen('deutan'));
 }
+
+/** The ways to write a color. Each has just enough digits to come back as the same color. */
+export const notations = {
+  hex: (hex) => hex.toUpperCase(),
+  rgb: (hex) =>
+    `rgb(${channels(hex)
+      .map((v) => Math.round(v * 255))
+      .join(' ')})`,
+  hsl(hex) {
+    const [r, g, b] = channels(hex);
+    const [high, low] = [Math.max(r, g, b), Math.min(r, g, b)];
+    const [l, spread] = [(high + low) / 2, high - low];
+    const s = spread && spread / (1 - Math.abs(2 * l - 1));
+    let h = 0;
+    if (spread) {
+      if (high === r) h = ((g - b) / spread + 6) % 6;
+      else h = high === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+    }
+    return `hsl(${+(h * 60).toFixed(1)} ${+(s * 100).toFixed(1)}% ${+(l * 100).toFixed(1)}%)`;
+  },
+  oklch(hex) {
+    const { l, c, h } = toOklch(hex);
+    const isGray = c < 0.0005;
+    return `oklch(${+(l * 100).toFixed(2)}% ${isGray ? 0 : +c.toFixed(4)} ${isGray ? 0 : +h.toFixed(2)})`;
+  },
+};

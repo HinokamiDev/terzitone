@@ -24,7 +24,7 @@ const brand = {
   grounds: { light: ['#ffffff'], dark: ['#121212'] },
 };
 
-test('build writes four files and says what it added', async () => {
+test('build writes six files and says what it added', async () => {
   const { code, text } = await run(
     'build',
     file('brand.json', brand),
@@ -33,7 +33,14 @@ test('build writes four files and says what it added', async () => {
   );
   assert.equal(code, 0);
   assert.match(text, /1\.91/);
-  for (const name of ['colors.css', 'tailwind.css', 'tokens.json', 'DESIGN.md']) {
+  for (const name of [
+    'colors.css',
+    'tailwind.css',
+    'tokens.json',
+    'DESIGN.md',
+    'card.html',
+    'swatches.ase',
+  ]) {
     assert.ok(readFileSync(join(folder, 'out', name), 'utf8').length > 50);
   }
 });

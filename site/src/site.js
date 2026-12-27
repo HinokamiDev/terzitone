@@ -1,5 +1,5 @@
 import { luminance, normalize } from './engine/color.js';
-import { files } from './engine/write.js';
+import { files, toCss, toDesignMd, toTailwind, toTokens } from './engine/write.js';
 import { drop, pop, pour, press, recolor, say, shake, underline } from './motion.js';
 import { inkOn, rawRow, START, view } from './view.js';
 import { words } from './words.js';
@@ -44,11 +44,11 @@ let isWaiting = false;
 function ask() {
   if (isBusy) return void (isWaiting = true);
   isBusy = true;
-  worker.postMessage({ id: ++asked, ...state });
+  worker.postMessage({ id: ++asked, language, ...state });
 }
 worker.onmessage = ({ data }) => {
   isBusy = false;
-  if (data.answer) show(data.answer);
+  if (data.answer) show(data.answer, data.inks);
   if (isWaiting) {
     isWaiting = false;
     ask();
@@ -61,10 +61,10 @@ for (const panel of [mine, tone])
   panel.style.backgroundColor = getComputedStyle(panel).backgroundColor;
 const fill = (name, html) => ($(`[data-part="${name}"]`).innerHTML = html);
 let isFirst = true;
-function show(next) {
+function show(next, inks) {
   const before = answer;
   answer = next;
-  const { colors, parts } = view(answer, w, language === 'tr');
+  const { colors, parts } = view(answer, w, language === 'tr', inks);
   // The panel may already be ahead of this answer.
   const isLate = answer.signature !== state.color;
   for (const [name, hex] of Object.entries(colors))
@@ -72,7 +72,7 @@ function show(next) {
   // While somebody drags through colors, everything follows directly. Movement would lag behind.
   const isDirect = performance.now() - lastDrag < 400;
   if (before) pour(tone, colors.tone, isDirect ? null : below(), 70);
-  for (const name of ['fixed', 'tone', 'light', 'dark']) fill(name, parts[name]);
+  for (const name of ['fixed', 'tone', 'light', 'dark', 'paper']) fill(name, parts[name]);
   if (!isDirect) drop($('[data-part="raw"]'), $('[data-part="fixed"]'));
   root.classList.remove('wait');
   isFirst = false;
@@ -203,9 +203,16 @@ const put = {
 };
 
 // Files
-const all = () => files(answer, answer.signature.toUpperCase());
+const name = () => answer.signature.toUpperCase();
+const text = {
+  'colors.css': toCss,
+  'tailwind.css': toTailwind,
+  'tokens.json': toTokens,
+  'DESIGN.md': toDesignMd,
+};
+const open = () => text[file](answer, name());
 function showFile() {
-  $('#code').textContent = all()[file];
+  $('#code').textContent = open();
   if ($('#about').textContent !== w.about[file]) say($('#about'), w.about[file]);
 }
 const line = $('.underline');
@@ -227,10 +234,10 @@ for (const tab of document.querySelectorAll('[name=file]')) {
 for (const button of document.querySelectorAll('.get')) {
   button.addEventListener('click', () => {
     if (!answer) return;
-    const list = all();
+    const list = files(answer, name(), { language });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(
-      zip(Object.entries(list).map(([name, text]) => ({ name, text }))),
+      zip(Object.entries(list).map(([name, content]) => ({ name, content }))),
     );
     link.download = `colors-${answer.signature.slice(1)}.zip`;
     link.click();
@@ -262,7 +269,7 @@ document.addEventListener('click', async ({ target }) => {
   if (!button) return;
   const place = button.querySelector('[data-label]') || button;
   const before = (button.dataset.before ??= place.textContent);
-  const text = button.dataset.copy === 'file' ? all()[file] : button.dataset.copy;
+  const text = button.dataset.copy === 'file' ? open() : button.dataset.copy;
   say(place, (await copy(text)) ? w.copied : w.notCopied);
   const mark = button.querySelector('.chip');
   if (mark) pop(mark);

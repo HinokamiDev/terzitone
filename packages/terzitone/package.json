@@ -1,7 +1,7 @@
 {
   "name": "terzitone",
-  "version": "0.1.0",
-  "description": "Paste your brand color. It stays as it is, and one tone is added where it cannot be read. Writes CSS variables, Tailwind, design tokens and DESIGN.md.",
+  "version": "0.2.0",
+  "description": "Paste your brand color. It stays as it is, and one tone is added where it cannot be read. Writes CSS variables, Tailwind, design tokens, DESIGN.md, and CMYK with a color card for print.",
   "keywords": [
     "color",
     "contrast",
@@ -12,7 +12,9 @@
     "brand",
     "dark-mode",
     "cli",
-    "ai"
+    "ai",
+    "cmyk",
+    "print"
   ],
   "license": "MIT",
   "author": "Burak Reis",
