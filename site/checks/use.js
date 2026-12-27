@@ -158,6 +158,15 @@ export default (origin) =>
     );
     const shared = await open('?c=123456');
     ok('a color in the address wins', (await read(shared)).mine === '#123456');
+    const panels = await shared.evaluate(() =>
+      ['mine', 'tone'].map((name) => {
+        const panel = document.querySelector(`.${name}`);
+        const shown = getComputedStyle(panel).backgroundColor;
+        panel.style.backgroundColor = `var(--${name})`;
+        return shown === getComputedStyle(panel).backgroundColor;
+      }),
+    );
+    ok('both panels wear the colors of that address', panels.every(Boolean), panels.join());
 
     const broken = await open('?c=zzz&light=000');
     ok('a broken link still opens', STARTS.includes((await read(broken)).mine));

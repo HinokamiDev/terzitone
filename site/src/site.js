@@ -71,7 +71,7 @@ function show(next, inks) {
     if (!isLate || !name.endsWith('mine')) root.style.setProperty(`--${name}`, hex);
   // While somebody drags through colors, everything follows directly. Movement would lag behind.
   const isDirect = performance.now() - lastDrag < 400;
-  if (before) pour(tone, colors.tone, isDirect ? null : below(), 70);
+  pour(tone, colors.tone, before && !isDirect ? below() : null, 70);
   for (const name of ['fixed', 'tone', 'light', 'dark', 'paper']) fill(name, parts[name]);
   if (!isDirect) drop($('[data-part="raw"]'), $('[data-part="fixed"]'));
   root.classList.remove('wait');
