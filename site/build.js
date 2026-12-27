@@ -20,6 +20,8 @@ const drawings = {
 };
 // The repository of the engine. It has to be public before this site is.
 const repository = 'https://github.com/HinokamiDev/terzitone';
+const site = 'https://terzitone.designedbyburak.com';
+const address = (lang) => `${site}/${lang === 'tr' ? 'tr/' : ''}`;
 const drawing = (name) =>
   readFileSync(require.resolve(`terzicon/svg/${name}.svg`), 'utf8')
     .trim()
@@ -71,6 +73,20 @@ function page(lang) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${w.title}</title>
 <meta name="description" content="${w.description}">
+<link rel="canonical" href="${address(lang)}">
+<link rel="alternate" hreflang="en" href="${address('en')}">
+<link rel="alternate" hreflang="tr" href="${address('tr')}">
+<link rel="alternate" hreflang="x-default" href="${address('en')}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${address(lang)}">
+<meta property="og:title" content="${w.title}">
+<meta property="og:description" content="${w.description}">
+<meta property="og:locale" content="${lang === 'tr' ? 'tr_TR' : 'en_US'}">
+<meta property="og:image" content="${site}/${lang === 'tr' ? 'share-tr.png' : 'share.png'}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${w.shareAlt}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${colors.mine}">
 <link rel="icon" href="${base}favicon.svg">
 <link rel="preload" href="${base}archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -122,6 +138,26 @@ writeFileSync(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="${colorsOf('mine')}" d="M0 0h32v18H0z"/><path fill="${colorsOf('tone')}" d="M0 18h32v14H0z"/></svg>`,
 );
 writeFileSync(`${dist}index.html`, page('en'));
+writeFileSync(`${dist}robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
+writeFileSync(
+  `${dist}sitemap.xml`,
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['en', 'tr'].map((lang) => `<url><loc>${address(lang)}</loc></url>`).join('')}</urlset>
+`,
+);
+const { colors } = view(answer, words.en);
+writeFileSync(
+  `${dist}404.html`,
+  `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 is not a color</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/site.css"></head>
+<body class="lost" style="${Object.entries(colors)
+    .map(([name, hex]) => `--${name}:${hex}`)
+    .join(
+      ';',
+    )}"><main><h1>404 is not<br>a color.</h1><p><a href="/">Paste one that is</a></p></main></body></html>
+`,
+);
 writeFileSync(`${dist}tr/index.html`, page('tr'));
 function colorsOf(name) {
   return view(answer, words.en).colors[name];

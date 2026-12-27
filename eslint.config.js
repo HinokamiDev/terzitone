@@ -12,6 +12,7 @@ export default [
       'site/src/**',
       'site/checks/**',
       'tools/demo.js',
+      'tools/share.js',
       'packages/terzitone/src/{check,probe}.js',
     ],
     languageOptions: { globals: globals.browser },

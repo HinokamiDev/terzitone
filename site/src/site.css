@@ -101,6 +101,29 @@ h3 {
   color: var(--on-night);
 }
 
+.lost {
+  background: var(--mine);
+  color: var(--on-mine);
+}
+.lost main {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  gap: 28px;
+  padding: 40px;
+}
+.lost h1 {
+  font:
+    800 clamp(56px, 13vw, 180px) / 0.92 Archivo,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.lost a {
+  font-size: 24px;
+  font-weight: 700;
+}
+
 /* The two colors on the left head the two rows on the right. */
 .opening {
   display: grid;

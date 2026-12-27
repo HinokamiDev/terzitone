@@ -7,6 +7,8 @@ const plain = {
     title: 'Terzitone: make your brand color readable everywhere',
     description:
       'Paste your brand color. It stays as it is. It is tried on links, icons and buttons, and one tone is added where it cannot be read.',
+    shareAlt:
+      'A yellow link, heart and button that are hard to read, and the same three put right.',
     other: 'Türkçe',
     skip: 'Skip to your colors',
     nice: 'Nice color.',
@@ -112,6 +114,7 @@ const plain = {
     title: 'Terzitone: marka rengin her yerde okunsun',
     description:
       'Marka rengini yapıştır. Rengin hiç değişmez; bağlantıda, ikonda, düğmede denenir, okunmadığı yere tek ton eklenir.',
+    shareAlt: 'Zor okunan sarı bir bağlantı, kalp ve düğme; altında üçünün düzelmiş hâli.',
     other: 'English',
     skip: 'Renklerine geç',
     nice: 'Güzel renk.',

@@ -19,7 +19,8 @@
     "check-package": "node tools/check-package.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "demo": "node tools/demo.js"
+    "demo": "node tools/demo.js",
+    "share": "npm run build && node tools/share.js && npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
