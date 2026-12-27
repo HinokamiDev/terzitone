@@ -1,6 +1,8 @@
 import { luminance, normalize } from './engine/color.js';
 import { files, toCss, toDesignMd, toTailwind, toTokens } from './engine/write.js';
 import { drop, pop, pour, press, recolor, say, shake, underline } from './motion.js';
+import { RANGES } from './hsv.js';
+import { picker } from './picker.js';
 import { inkOn, rawRow, START, view } from './view.js';
 import { words } from './words.js';
 import { zip } from './zip.js';
@@ -84,7 +86,6 @@ function show(next, inks) {
 /** The panel takes a new color at once, before the engine has an answer. */
 let writing;
 let lastDrag = -Infinity;
-let lastPick = -Infinity;
 let painted = state.color;
 function paint(hex, isDirect) {
   if (hex === painted) return;
@@ -128,11 +129,11 @@ function change(key, hex) {
   ask();
 }
 
+const connect = picker($('#picker'));
 /** One color field: text, picker, and its message in the place of the label. */
 function setUp(field, fits, wrong) {
   const key = field.dataset.field;
-  const text = field.querySelector('input:not([type=color])');
-  const picker = field.querySelector('input[type=color]');
+  const text = field.querySelector('input');
   const message = field.querySelector('.message');
   let timer;
   const tell = (words) => {
@@ -142,9 +143,9 @@ function setUp(field, fits, wrong) {
   };
   const accept = (hex) => {
     tell('');
-    picker.value = hex;
     field.style.setProperty('--shown', hex);
     change(key, hex);
+    follow(hex);
   };
   const judge = (isDone) => {
     const hex = read(text.value);
@@ -179,14 +180,21 @@ function setUp(field, fits, wrong) {
     // The keyboard of a phone covers the answer.
     if (matchMedia('(pointer: coarse)').matches && !message.textContent) text.blur();
   });
-  picker.addEventListener('input', () => {
-    clearTimeout(timer);
-    // One pick may pour. The next one right behind it means that a finger is dragging.
-    const now = performance.now();
-    if (now - lastPick < 250) lastDrag = now;
-    lastPick = now;
-    text.value = picker.value.toUpperCase();
-    judge(false);
+  const follow = connect({
+    field,
+    button: field.querySelector('.pick'),
+    range: RANGES[key],
+    // How much color a turned hue gives to a gray: a brand all of it, a page a hint.
+    wish: key === 'color' ? 1 : 0.35,
+    brand: () => state.color,
+    get: () => state[key],
+    take(hex, isMoving) {
+      clearTimeout(timer);
+      // One pick may pour. While a finger drags, the page follows it directly.
+      if (isMoving) lastDrag = performance.now();
+      text.value = hex.toUpperCase();
+      judge(false);
+    },
   });
   return (hex) => {
     if (!hex || !fits(hex)) return;
@@ -319,7 +327,7 @@ for (const theme of document.querySelectorAll('.theme')) {
   });
 }
 
-press('.get, .pick, .copy, .bar button, .star, .row .button, .screen .button');
+press('.get, .pick, #picker button, .copy, .bar button, .star, .row .button, .screen .button');
 
 // The page came with the color of this visit on its panels. The rest of it follows here.
 put.color(state.color);

@@ -148,6 +148,15 @@ export function say(place, text) {
 export const pop = (place) =>
   isCalm() || place.animate({ transform: ['scale(.7)', 'none'] }, LIVELY);
 
+/** A card comes out of the button that opened it. */
+export const grow = (card, x, y) => {
+  if (isCalm()) return;
+  card.style.transformOrigin = card.classList.contains('sheet') ? '' : `${x}px ${y}px`;
+  const from = card.classList.contains('sheet') ? 'translateY(100%)' : 'scale(.6)';
+  card.animate({ transform: [from, 'none'] }, spring(340, 0.12));
+  card.animate({ opacity: [0, 1] }, { duration: 120 });
+};
+
 /** The shake of a wrong password: no, not this. */
 export const shake = (place) =>
   isCalm() ||

@@ -100,7 +100,7 @@ const field = (
   name = label,
 ) => `<div class="field ${extra}" data-field="${key}" style="--shown:${START[key]}">
 <div class="line"><label for="${key}">${label}</label><span class="message" id="${key}-message" role="status"></span></div>
-<div class="input"><i class="chip"></i><input id="${key}" type="text" value="${START[key].toUpperCase()}" aria-describedby="${key}-message" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span class="pick"><span aria-hidden="true">${w.pick}</span><input type="color" value="${START[key]}" aria-label="${name}: ${w.pick}"></span></div></div>`;
+<div class="input"><i class="chip"></i><input id="${key}" type="text" value="${START[key].toUpperCase()}" aria-describedby="${key}-message" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button type="button" class="pick" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker" aria-label="${name}: ${w.pick}">${w.pick}</button></div></div>`;
 
 function page(lang) {
   const w = words[lang];
@@ -175,6 +175,7 @@ ${part('paper', 'ul')}<p class="fine">${w.paperNote}</p>
 <section class="wide how" aria-labelledby="how-title"><h2 id="how-title">${w.how}</h2><ol>${w.howList.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></section>
 </main>
 <footer><p><a href="https://terzicon.designedbyburak.com/${lang === 'tr' ? 'tr/' : ''}">${w.sister}</a></p><p>${w.by} <a href="https://designedbyburak.com/${lang === 'tr' ? 'tr/' : ''}">Burak Reis</a></p></footer>
+<div id="picker" popover role="dialog" aria-label="${w.pick}"><div class="area" role="slider" tabindex="0" aria-label="${w.picker.area}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="knob"></i></div><input class="hue" type="range" min="0" max="359" aria-label="${w.picker.hue}"><div class="foot"><button type="button" class="dropper" hidden>${w.picker.screen}</button><button type="button" class="done">${w.picker.done}</button></div></div>
 <p id="said" class="hidden" role="status"></p>
 </body>
 </html>

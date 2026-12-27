@@ -8,6 +8,7 @@
 - `--format rgb`, `hsl` or `oklch` for `colors.css`.
 - `DESIGN.md` has a print table, so that an AI tool does not convert colors by itself.
 - In code: `sheet`, `onPaper`, `toCard`, `toSwatches` and `notations`. `files` now returns six files; `swatches.ase` is bytes, not text.
+- The site has its own color picker. It leaves the examples in sight, and a page is only offered colors that work as a page.
 - The site shows every color on screen and on paper side by side, and starts with another color on every visit.
 
 ## 0.1.0

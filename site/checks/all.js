@@ -3,6 +3,7 @@ import { checkPages } from '../../packages/terzitone/src/check.js';
 import { serve } from '../serve.js';
 import colors from './colors.js';
 import motion from './motion.js';
+import picker from './picker.js';
 import use from './use.js';
 import widths from './widths.js';
 
@@ -24,7 +25,7 @@ async function own() {
   });
 }
 
-const checks = { use, motion, widths, own, colors };
+const checks = { use, picker, motion, widths, own, colors };
 const wanted = process.argv.slice(2);
 let failed = 0;
 for (const [name, check] of Object.entries(checks)) {

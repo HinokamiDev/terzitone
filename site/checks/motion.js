@@ -37,15 +37,28 @@ export default (origin) =>
     );
 
     const behind = await page.evaluate(async () => {
-      const picker = document.querySelector('[data-field=color] input[type=color]');
+      document.querySelector('.mine .pick').click();
+      const area = document.querySelector('#picker .area');
+      const { left, top, width, height } = area.getBoundingClientRect();
+      const point = (name, i) =>
+        area.dispatchEvent(
+          new PointerEvent(name, {
+            bubbles: true,
+            clientX: left + (width * (i + 5)) / 60,
+            clientY: top + (height * (50 - i)) / 60,
+          }),
+        );
+      point('pointerdown', 0);
       let count = 0;
-      for (let i = 0; i < 40; i++) {
-        picker.value = `#${(i * 6).toString(16).padStart(2, '0')}60c0`;
-        picker.dispatchEvent(new Event('input', { bubbles: true }));
+      for (let i = 1; i < 40; i++) {
+        point('pointermove', i);
         await new Promise(requestAnimationFrame);
-        const { backgroundColor } = getComputedStyle(document.querySelector('.mine'));
-        if (i > 1 && backgroundColor !== `rgb(${i * 6}, 96, 192)`) count++;
+        const [panel, knob] = ['.mine', '.knob'].map(
+          (name) => getComputedStyle(document.querySelector(name)).backgroundColor,
+        );
+        if (i > 1 && panel !== knob) count++;
       }
+      point('pointerup', 40);
       return count;
     });
     ok('a dragged color follows the finger', !behind, `${behind} frames behind`);
