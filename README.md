@@ -47,7 +47,7 @@ Print cannot reach every color a screen shows. A bright blue like `#2B3BFF` come
 - **CMYK for coated paper**, worked out with the free FOGRA39 profile and not with a formula. It looks for few inks in whole percents, at most 240 together, and keeps the hue where the strength is out of reach.
 - **How far the paper moves the color**, and when to ask for a printed proof or a spot color.
 - **`card.html`** to hand to a printer, with every color on screen and on paper, in HEX, RGB, HSL, OKLCH and CMYK.
-- **`swatches.ase`** for Illustrator, InDesign and Photoshop: screen colors in RGB, print colors in CMYK.
+- **`swatches.ase`** for Illustrator, InDesign and Photoshop: screen colors in RGB, print colors in CMYK. In Illustrator it opens from Window > Swatch Libraries > Other Library.
 
 You already have numbers from your printer? Put them into `brand.json` and they are kept:
 
