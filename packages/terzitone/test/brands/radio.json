@@ -1,0 +1,8 @@
+{
+  "name": "Radio",
+  "color": "#1ED760",
+  "grounds": {
+    "light": ["#FFFFFF"],
+    "dark": ["#121212"]
+  }
+}

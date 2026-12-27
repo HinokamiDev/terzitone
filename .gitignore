@@ -1,0 +1,11 @@
+node_modules/
+dist/
+site/src/engine/
+site/src/icons.js
+packages/terzitone/README.md
+packages/terzitone/LICENSE
+packages/terzitone/NOTICE
+/colors/
+*.tgz
+.DS_Store
+.claude/

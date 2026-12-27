@@ -1,0 +1,41 @@
+{
+  "name": "Studio",
+  "color": "#FF5A3C",
+  "colors": {
+    "ink": "#1A1716",
+    "paper": "#F3ECE4",
+    "deep-orange": "#C2391A",
+    "sand": "#8D837B",
+    "ash": "#5F5650",
+    "line-light": "#E2DBD2",
+    "line-dark": "#2C2523",
+    "pink": "#FF2E88",
+    "cyan": "#29E7FF"
+  },
+  "grounds": {
+    "light": ["#F3ECE4", "#FAF8F4"],
+    "dark": ["#070506", "#1A1716"]
+  },
+  "status": {
+    "light": {
+      "error": "#C0244E",
+      "success": "#17743D",
+      "warning": "#895C09",
+      "info": "#1A68AC"
+    },
+    "dark": {
+      "error": "#FD778C",
+      "success": "#44B76D",
+      "warning": "#D79628",
+      "info": "#64A7EA"
+    }
+  },
+  "jobs": {
+    "light": {
+      "button": "ink"
+    }
+  },
+  "rules": {
+    "solidButtons": true
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "terzitone",
+  "version": "0.1.0",
+  "description": "Paste your brand color. It stays as it is, and one tone is added where it cannot be read. Writes CSS variables, Tailwind, design tokens and DESIGN.md.",
+  "keywords": [
+    "color",
+    "contrast",
+    "accessibility",
+    "wcag",
+    "design-tokens",
+    "tailwind",
+    "brand",
+    "dark-mode",
+    "cli",
+    "ai"
+  ],
+  "license": "MIT",
+  "author": "Burak Reis",
+  "homepage": "https://terzitone.designedbyburak.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HinokamiDev/terzitone.git",
+    "directory": "packages/terzitone"
+  },
+  "bugs": "https://github.com/HinokamiDev/terzitone/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "terzitone": "bin/terzitone.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "prepack": "node ../../tools/before-pack.js",
+    "test": "node --test \"test/*.test.js\"",
+    "exam": "node exam/exam.js"
+  }
+}

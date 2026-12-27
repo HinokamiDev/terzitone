@@ -1,0 +1,5 @@
+package-lock.json
+.claude/
+dist/
+site/src/engine/
+site/src/icons.js

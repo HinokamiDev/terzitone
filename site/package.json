@@ -1,0 +1,10 @@
+{
+  "name": "terzitone-site",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "terzicon": "0.1.2",
+    "terzitone": "*"
+  }
+}

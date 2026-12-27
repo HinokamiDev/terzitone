@@ -1,0 +1,30 @@
+{
+  "name": "terzitone-repo",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/terzitone",
+    "site"
+  ],
+  "scripts": {
+    "test": "npm test --workspace terzitone",
+    "exam": "npm run exam --workspace terzitone",
+    "build": "node site/build.js",
+    "site": "npm run build && node site/serve.js",
+    "check-site": "npm run build && node site/checks/all.js",
+    "check-package": "node tools/check-package.js",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "demo": "node tools/demo.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  }
+}

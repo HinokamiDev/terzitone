@@ -1,0 +1,128 @@
+// Writes the site into dist/: npm run build
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const here = fileURLToPath(new URL('.', import.meta.url));
+const require = createRequire(import.meta.url);
+const [src, dist] = [`${here}src/`, `${here}dist/`];
+const engine = ['color', 'tone', 'status', 'solve', 'explain', 'write'];
+
+// Icons come from Terzicon, by the name they have there.
+const drawings = {
+  heart: 'favorite-selected',
+  bag: 'cart',
+  error: 'error',
+  done: 'success',
+  warning: 'warning',
+  info: 'info',
+  star: 'favorite-star',
+  starred: 'favorite-star-selected',
+};
+// The repository of the engine. It has to be public before this site is.
+const repository = 'https://github.com/HinokamiDev/terzitone';
+const drawing = (name) =>
+  readFileSync(require.resolve(`terzicon/svg/${name}.svg`), 'utf8')
+    .trim()
+    .replace(/ width="\d+" height="\d+"/, '')
+    .replace('<svg', '<svg aria-hidden="true"');
+const icons = Object.fromEntries(
+  Object.entries(drawings).map(([key, name]) => [key, drawing(name)]),
+);
+
+mkdirSync(`${src}engine`, { recursive: true });
+for (const name of engine)
+  cpSync(`${here}../packages/terzitone/src/${name}.js`, `${src}engine/${name}.js`);
+writeFileSync(
+  `${src}icons.js`,
+  `// Written by build.js from Terzicon.\nexport const icons = ${JSON.stringify(icons, null, 2)};\n`,
+);
+
+const { words } = await import('./src/words.js');
+const { START, question, view } = await import('./src/view.js');
+const { solve } = await import('./src/engine/solve.js');
+const { files } = await import('./src/engine/write.js');
+const answer = solve(question(START));
+const code = files(answer, answer.signature.toUpperCase());
+
+const field = (
+  key,
+  label,
+  w,
+  extra = '',
+  name = label,
+) => `<div class="field ${extra}" data-field="${key}" style="--shown:${START[key]}">
+<div class="line"><label for="${key}">${label}</label><span class="message" id="${key}-message" role="status"></span></div>
+<div class="input"><i class="chip"></i><input id="${key}" type="text" value="${START[key].toUpperCase()}" aria-describedby="${key}-message" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span class="pick"><span aria-hidden="true">${w.pick}</span><input type="color" value="${START[key]}" aria-label="${name}: ${w.pick}"></span></div></div>`;
+
+function page(lang) {
+  const w = words[lang];
+  const { colors, parts } = view(answer, w, lang === 'tr');
+  const base = lang === 'en' ? './' : '../';
+  const part = (name, tag, extra = '') =>
+    `<${tag} data-part="${name}"${extra}>${parts[name]}</${tag}>`;
+  const get = (look) =>
+    `<div class="take"><button type="button" class="get">${w.get}</button>${look ? `<a href="#files">${w.look}</a>` : ''}<p role="status">${w.inside}</p></div>`;
+  return `<!doctype html>
+<html lang="${lang}" style="${Object.entries(colors)
+    .map(([k, v]) => `--${k}:${v}`)
+    .join(';')}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${w.title}</title>
+<meta name="description" content="${w.description}">
+<meta name="theme-color" content="${colors.mine}">
+<link rel="icon" href="${base}favicon.svg">
+<link rel="preload" href="${base}archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${base}site.css">
+<script>document.documentElement.classList.add("wait");setTimeout(()=>document.documentElement.classList.remove("wait"),2500)</script>
+<script type="module" src="${base}site.js"></script>
+</head>
+<body>
+<a class="skip" href="#jobs">${w.skip}</a>
+<main>
+<div class="opening">
+<header class="panel mine"><div class="top"><b class="name">Terzitone</b><a class="star" href="${repository}" aria-label="${w.star}">${icons.star}${icons.starred}<span class="long">${w.star}</span><span class="short">${w.starShort}</span></a><a id="other" href="${lang === 'en' ? './tr/' : '../'}" lang="${lang === 'en' ? 'tr' : 'en'}" hreflang="${lang === 'en' ? 'tr' : 'en'}">${w.other}</a></div>
+<h1>${w.nice}</h1>${field('color', w.field, w, '', w.fieldName)}</header>
+${part('raw', 'ul', ` class="row" aria-label="${w.raw}"`)}
+<section class="panel tone" aria-labelledby="use"><h2 id="use">${w.use}</h2>${part('tone', 'p', ' aria-live="polite"')}${get(true)}</section>
+${part('fixed', 'ul', ` class="row fixed" aria-label="${w.fixed}"`)}
+</div>
+<section id="jobs" class="wide" aria-labelledby="jobs-title"><div class="head"><h2 id="jobs-title">${w.where}</h2><p>${w.whereText}</p></div>
+<div class="both">
+<div class="theme day">${field('light', w.light, w, 'small')}${part('light', 'div')}</div>
+<div class="theme night">${field('dark', w.dark, w, 'small')}${part('dark', 'div')}</div>
+</div>
+</section>
+<section id="files" class="wide" aria-labelledby="files-title"><div class="head"><h2 id="files-title">${w.files}</h2><p>${w.filesText}</p></div>
+<div class="code"><fieldset><legend class="hidden">${w.files}</legend>${Object.keys(code)
+    .map(
+      (name, i) =>
+        `<label><input type="radio" name="file" value="${name}"${i ? '' : ' checked'}><span>${name}</span></label>`,
+    )
+    .join('')}<i class="underline"></i></fieldset>
+<div class="bar"><p id="about">${w.about['colors.css']}</p><button type="button" data-copy="file">${w.copyFile}</button></div>
+<pre id="code" tabindex="0" aria-label="${w.files}">${code['colors.css'].replace(/</g, '&lt;')}</pre></div>
+<div class="last">${get(false)}<p class="ask">${w.starAsk} <a class="star" href="${repository}">${icons.star}${icons.starred}${w.star}</a></p></div>
+</section>
+<section class="wide how" aria-labelledby="how-title"><h2 id="how-title">${w.how}</h2><ol>${w.howList.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></section>
+</main>
+<footer><p><a href="https://terzicon.designedbyburak.com/${lang === 'tr' ? 'tr/' : ''}">${w.sister}</a></p><p>${w.by} <a href="https://designedbyburak.com/${lang === 'tr' ? 'tr/' : ''}">Burak Reis</a></p></footer>
+<p id="said" class="hidden" role="status"></p>
+</body>
+</html>
+`;
+}
+
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(`${dist}tr`, { recursive: true });
+cpSync(src, dist, { recursive: true });
+writeFileSync(
+  `${dist}favicon.svg`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="${colorsOf('mine')}" d="M0 0h32v18H0z"/><path fill="${colorsOf('tone')}" d="M0 18h32v14H0z"/></svg>`,
+);
+writeFileSync(`${dist}index.html`, page('en'));
+writeFileSync(`${dist}tr/index.html`, page('tr'));
+function colorsOf(name) {
+  return view(answer, words.en).colors[name];
+}

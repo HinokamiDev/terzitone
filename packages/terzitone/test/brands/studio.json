@@ -1,0 +1,15 @@
+{
+  "name": "Studio",
+  "color": "#FF5A3C",
+  "colors": {
+    "ink": "#1A1716",
+    "paper": "#F3ECE4"
+  },
+  "grounds": {
+    "light": ["#F3ECE4", "#FAF8F4"],
+    "dark": ["#070506", "#1A1716"]
+  },
+  "rules": {
+    "solidButtons": true
+  }
+}
